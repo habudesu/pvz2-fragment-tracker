@@ -17,9 +17,6 @@ interface PlantCardDao {
     @Query("SELECT * FROM plant_card")
     suspend fun getAll(): List<PlantCardEntity>
 
-    @Query("SELECT COUNT(*) FROM plant_card")
-    suspend fun count(): Int
-
     @Insert
     suspend fun insert(card: PlantCardEntity): Long
 
@@ -29,11 +26,9 @@ interface PlantCardDao {
     @Update
     suspend fun update(card: PlantCardEntity)
 
-    @Query("SELECT * FROM plant_card WHERE stableKey = :key LIMIT 1")
-    suspend fun findByStableKey(key: String): PlantCardEntity?
-
-    @Query("SELECT * FROM plant_card WHERE title = :title LIMIT 1")
-    suspend fun findByTitle(title: String): PlantCardEntity?
+    /** 批量更新：Room 会在同一个事务里执行，只让订阅方收到一次变化。 */
+    @Update
+    suspend fun updateAll(cards: List<PlantCardEntity>)
 
     /**
      * 防丢更新的原子 SQL：每次点击都在数据库层 +delta，并保证不小于 0。
@@ -45,10 +40,6 @@ interface PlantCardDao {
             "WHERE id = :id"
     )
     suspend fun addFragments(id: Long, delta: Int, now: Long)
-
-    /** 只改图片地址（打包图片迁移用），不碰进度和时间戳。 */
-    @Query("UPDATE plant_card SET imageUrl = :url WHERE id = :id")
-    suspend fun updateImageUrl(id: Long, url: String)
 
     @Query("DELETE FROM plant_card")
     suspend fun deleteAll()

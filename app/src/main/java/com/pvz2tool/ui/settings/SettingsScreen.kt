@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
@@ -42,9 +41,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -78,20 +80,21 @@ import java.util.Locale
  * 设置页（参考文档 §14）：外观、显示、管理计数器、导入导出、关于。
  * 注意：计数器不提供删除。
  */
+/** 设置页；作为底部导航的一页使用。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsRoute(
-    onBack: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // 上滑隐藏、下滑恢复顶栏
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
     val collapsedIds = state.settings.collapsedGroupIds
 
-    // 对话框状态
-    var cardEditorOpen by remember { mutableStateOf(false) }
+    // 正在编辑的卡片；非空时显示编辑弹窗
     var editingCard by remember { mutableStateOf<PlantCardEntity?>(null) }
     // 导出：先生成 JSON，等用户在系统选择器里选好位置再写文件
     var pendingExport by remember { mutableStateOf<String?>(null) }
@@ -144,11 +147,7 @@ fun SettingsRoute(
         topBar = {
             TopAppBar(
                 title = { Text("设置") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                    }
-                }
+                scrollBehavior = scrollBehavior
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -156,36 +155,36 @@ fun SettingsRoute(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imePadding(),
-            contentPadding = PaddingValues(bottom = 32.dp)
+                .imePadding()
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
+            // 顶栏高度作为内容内边距：顶栏滑出后内容能滚到状态栏下面，不留空档
+            contentPadding = PaddingValues(
+                top = padding.calculateTopPadding(),
+                bottom = 32.dp
+            )
         ) {
             // ---- 外观（选项少，直接平铺，不做折叠）----
             item(key = "appearance") {
                 PlainSection(title = "外观") {
                     ThemeModeRow(state.settings.themeMode, onSelect = viewModel::setThemeMode)
                     ColorSchemeRow(state.settings.colorScheme, onSelect = viewModel::setColorScheme)
+                    PureBlackRow(state.settings.pureBlack, onToggle = viewModel::setPureBlack)
                 }
             }
 
-            // ---- 管理计数器（不提供删除；长列表保持行级懒加载）----
+            // ---- 管理计数器（不提供新增/删除，新植物随版本更新；长列表保持行级懒加载）----
             item(key = ID_CARDS) {
                 CollapsibleSectionHeader(
                     title = "管理计数器",
                     collapsed = ID_CARDS in collapsedIds,
                     onToggle = { viewModel.toggleCollapsed(ID_CARDS) }
-                ) {
-                    TextButton(onClick = {
-                        editingCard = null
-                        cardEditorOpen = true
-                    }) { Text("新增") }
-                }
+                )
             }
             if (ID_CARDS !in collapsedIds) {
                 if (state.cards.isEmpty()) {
                     item {
                         Text(
-                            text = "暂无计数器，点击右上角「新增」创建。",
+                            text = "暂无计数器数据。",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -195,10 +194,7 @@ fun SettingsRoute(
                     items(state.cards, key = { "card-${it.id}" }) { card ->
                         ManageCardRow(
                             card = card,
-                            onEdit = {
-                                editingCard = card
-                                cardEditorOpen = true
-                            }
+                            onEdit = { editingCard = card }
                         )
                     }
                 }
@@ -245,27 +241,18 @@ fun SettingsRoute(
 
             // 底部占位，避免最后一个栏目贴着导航栏
             item(key = "bottom-spacer") {
-                Box(Modifier.height(56.dp))
+                Box(Modifier.height(16.dp))
             }
         }
     }
 
     // ---- 各类对话框（放在 Scaffold 外，保证覆盖全屏）----
-    if (cardEditorOpen) {
+    editingCard?.let { card ->
         CardEditorDialog(
-            initial = editingCard,
-            onDismiss = {
-                cardEditorOpen = false
-                editingCard = null
-            },
-            onSave = { title, url, color, explorable, status, maxTier ->
-                val target = editingCard
-                if (target == null) {
-                    viewModel.addCard(title, url, color, explorable, status, maxTier)
-                } else {
-                    viewModel.updateCard(target, title, url, color, explorable, status, maxTier)
-                }
-                cardEditorOpen = false
+            initial = card,
+            onDismiss = { editingCard = null },
+            onSave = { title, url, status, maxTier ->
+                viewModel.updateCard(card, title, url, status, maxTier)
                 editingCard = null
             }
         )
@@ -320,17 +307,13 @@ private fun SectionTitleRow(
     }
 }
 
-/**
- * 设置页的可折叠栏目表头：整行可点，箭头在右侧随状态旋转。
- * trailing 用于「管理计数器」右侧的「新增」按钮。
- */
+/** 设置页的可折叠栏目表头：整行可点，箭头在右侧随状态旋转。 */
 @Composable
 private fun CollapsibleSectionHeader(
     title: String,
     collapsed: Boolean,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (collapsed) -90f else 0f,
@@ -342,7 +325,6 @@ private fun CollapsibleSectionHeader(
         modifier = modifier,
         onClick = onToggle,
         trailing = {
-            if (trailing != null) trailing()
             Icon(
                 imageVector = Icons.Default.KeyboardArrowDown,
                 contentDescription = if (collapsed) "展开" else "折叠",
@@ -394,15 +376,13 @@ private fun SettingsSection(
     collapsed: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(modifier) {
         CollapsibleSectionHeader(
             title = title,
             collapsed = collapsed,
-            onToggle = onToggle,
-            trailing = trailing
+            onToggle = onToggle
         )
         AnimatedVisibility(
             visible = !collapsed,
@@ -465,6 +445,23 @@ private fun ColorSchemeRow(selected: ColorSchemeChoice, onSelect: (ColorSchemeCh
 }
 
 @Composable
+private fun PureBlackRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "纯黑深色模式",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        Switch(checked = enabled, onCheckedChange = onToggle)
+    }
+}
+
+@Composable
 private fun ManageCardRow(card: PlantCardEntity, onEdit: () -> Unit) {
     Row(
         modifier = Modifier
@@ -478,9 +475,8 @@ private fun ManageCardRow(card: PlantCardEntity, onEdit: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            val extra = if (card.explorable) " · 探险" else ""
             Text(
-                text = "${statusLabel(card.fifthTierStatus)} · 封顶 ${card.maxTier} 阶 · ${card.color.displayName}色$extra",
+                text = "${statusLabel(card.fifthTierStatus)} · 封顶 ${card.maxTier} 阶 · ${card.color.displayName}卡",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -578,5 +574,7 @@ private fun schemeLabel(choice: ColorSchemeChoice): String = when (choice) {
     ColorSchemeChoice.BLUE -> "蓝色"
     ColorSchemeChoice.GREEN -> "绿色"
     ColorSchemeChoice.ORANGE -> "橙色"
+    ColorSchemeChoice.RED -> "红色"
+    ColorSchemeChoice.TEAL -> "青色"
     ColorSchemeChoice.DYNAMIC -> "动态取色"
 }

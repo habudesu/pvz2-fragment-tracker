@@ -9,7 +9,6 @@ import com.pvz2tool.AppContainer
 import com.pvz2tool.PvzApplication
 import com.pvz2tool.data.entity.FifthTierStatus
 import com.pvz2tool.data.entity.PlantCardEntity
-import com.pvz2tool.data.entity.PlantColor
 import com.pvz2tool.data.io.ImportMode
 import com.pvz2tool.data.repo.AppSettings
 import com.pvz2tool.data.repo.ColorSchemeChoice
@@ -28,8 +27,8 @@ data class SettingsUiState(
 
 /**
  * 设置页 ViewModel（参考文档 §14）。
- * 读写 DataStore、管理计数器（增删改）、导入导出。
- * 其他道具的已有数量在主页直接加减，设置页不再提供。
+ * 读写 DataStore、管理计数器（只改，新植物随版本更新）、导入导出。
+ * 培养液的已有数量在主页直接加减，设置页不再提供。
  */
 class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 
@@ -58,35 +57,24 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { settingsRepository.setColorScheme(scheme) }
     }
 
+    fun setPureBlack(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setPureBlack(enabled) }
+    }
+
     /** 折叠/展开设置页的某个栏目（持久化在 DataStore）。 */
     fun toggleCollapsed(id: String) {
         viewModelScope.launch { settingsRepository.toggleCollapsedGroup(id) }
-    }
-
-    fun addCard(
-        title: String,
-        imageUrl: String?,
-        color: PlantColor,
-        explorable: Boolean,
-        status: FifthTierStatus,
-        maxTier: Int
-    ) {
-        viewModelScope.launch {
-            cardRepository.addCard(title, imageUrl, color, explorable, status, maxTier)
-        }
     }
 
     fun updateCard(
         card: PlantCardEntity,
         title: String,
         imageUrl: String?,
-        color: PlantColor,
-        explorable: Boolean,
         status: FifthTierStatus,
         maxTier: Int
     ) {
         viewModelScope.launch {
-            cardRepository.updateCardInfo(card, title, imageUrl, color, explorable, status, maxTier)
+            cardRepository.updateCardInfo(card, title, imageUrl, status, maxTier)
         }
     }
 

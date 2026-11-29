@@ -26,7 +26,6 @@ data class PlantCardDto(
     val title: String,
     val imageUrl: String? = null,
     val color: String,
-    val explorable: Boolean = false,
     val fifthTierStatus: String,
     val currentTier: Int = 0,
     val maxTier: Int,
@@ -35,9 +34,11 @@ data class PlantCardDto(
 
 @Serializable
 data class ExportBundle(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = 2,
     val settings: SettingsDto = SettingsDto(),
     val solutions: List<SolutionDto> = emptyList(),
+    /** 已拥有装扮的 id（植物名|装扮名）。v1 备份没有此字段，缺省为空。 */
+    val costumes: List<String> = emptyList(),
     val cards: List<PlantCardDto> = emptyList()
 )
 
@@ -48,7 +49,6 @@ fun PlantCardEntity.toDto(): PlantCardDto = PlantCardDto(
     title = title,
     imageUrl = imageUrl,
     color = color.name,
-    explorable = explorable,
     fifthTierStatus = fifthTierStatus.name,
     currentTier = currentTier,
     maxTier = maxTier,
@@ -78,7 +78,6 @@ fun PlantCardDto.toEntity(now: Long): PlantCardEntity {
         title = title,
         imageUrl = imageUrl,
         color = PlantColor.valueOf(color),
-        explorable = explorable,
         fifthTierStatus = status,
         currentTier = currentTier.coerceIn(0, safeMaxTier),
         maxTier = safeMaxTier,

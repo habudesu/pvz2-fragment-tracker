@@ -50,12 +50,12 @@ data class HomeUiState(
  */
 private data class FrozenColor(val color: PlantColor, val cardIds: List<Long>)
 private data class FrozenSection(val section: DisplaySection, val colors: List<FrozenColor>)
-private data class FrozenBlock(val explorable: Boolean, val sections: List<FrozenSection>)
+private data class FrozenBlock(val sections: List<FrozenSection>)
 
 /**
  * 主页 ViewModel（参考文档 §7.2）。
  *
- * 数据流：卡片表 + 设置 + 其他道具表 → combine → 派生分组 → StateFlow。
+ * 数据流：卡片表 + 设置 + 培养液表 → combine → 派生分组 → StateFlow。
  * 加减碎片走 DAO 原子 SQL；保存进度做边界校验。
  */
 class HomeViewModel(container: AppContainer) : ViewModel() {
@@ -120,7 +120,6 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
             val sorted = Grouping.build(cards.map { it.toUi() })
             layout.value = sorted.map { block ->
                 FrozenBlock(
-                    explorable = block.explorable,
                     sections = block.sections.map { section ->
                         FrozenSection(
                             section = section.section,
@@ -167,20 +166,16 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
         viewModelScope.launch { cardRepository.updateProgress(card, tier, fragments) }
     }
 
-    /** 编辑卡片基础信息（状态、品质、是否探险等）。 */
+    /** 编辑卡片基础信息（名称、图片、五阶状态）。 */
     fun saveCardInfo(
         card: PlantCardEntity,
         title: String,
         imageUrl: String?,
-        color: PlantColor,
-        explorable: Boolean,
         status: FifthTierStatus,
         maxTier: Int
     ) {
         viewModelScope.launch {
-            cardRepository.updateCardInfo(
-                card, title, imageUrl, color, explorable, status, maxTier
-            )
+            cardRepository.updateCardInfo(card, title, imageUrl, status, maxTier)
         }
     }
 
@@ -263,6 +258,6 @@ private fun resolveBlocks(
                 )
             }
         }
-        if (sections.isEmpty()) null else CardBlock(block.explorable, sections)
+        if (sections.isEmpty()) null else CardBlock(sections)
     }
 }

@@ -20,7 +20,8 @@ data class PlantCardEntity(
     val title: String,
     val imageUrl: String? = null,
     val color: PlantColor,
-    val explorable: Boolean,
+    /** 旧版「可探险」标记，界面已不再使用；保留列只是为了不动 v1 数据库结构。 */
+    val explorable: Boolean = false,
     val fifthTierStatus: FifthTierStatus,
     val currentTier: Int,
     val maxTier: Int,

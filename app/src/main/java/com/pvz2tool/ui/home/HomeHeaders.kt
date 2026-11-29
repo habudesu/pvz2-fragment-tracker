@@ -26,12 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pvz2tool.data.entity.PlantColor
 import com.pvz2tool.domain.DisplaySection
 
+/** 面板头圆角底与小节左侧竖条形状，提到文件顶层避免每次重组都 new。 */
+private val PanelHeaderShape = RoundedCornerShape(12.dp)
+private val GroupBarShape = RoundedCornerShape(2.dp)
+
 /**
- * 通用可折叠面板头（主页块头、其他道具块共用）。
+ * 通用可折叠面板头（主页块头、培养液块共用）。
  * 淡色圆角底把整块圈起来，折叠时只剩这条标题，视觉边界更清楚。
  */
 @Composable
@@ -46,7 +51,7 @@ fun PanelHeader(
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 12.dp, bottom = 2.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(PanelHeaderShape)
             .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f))
             .clickable(onClick = onToggle)
             .padding(horizontal = 10.dp, vertical = 9.dp),
@@ -73,22 +78,68 @@ fun PanelHeader(
     }
 }
 
-/** 一级块头：可探险 / 不可探险。 */
+/** 一级块头：全体植物。 */
 @Composable
 fun BlockHeader(
-    explorable: Boolean,
     count: Int,
     collapsed: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     PanelHeader(
-        title = if (explorable) "可探险植物" else "不可探险植物",
+        title = "全体植物",
         countText = "$count 张",
         collapsed = collapsed,
         onToggle = onToggle,
         modifier = modifier
     )
+}
+
+/**
+ * 二级标题行：左侧竖条 + 箭头 + 标题 + 右侧计数。
+ * 主页状态小节与攻略页小节/状态共用，startPadding 控制嵌套深度。
+ */
+@Composable
+fun GroupHeader(
+    title: String,
+    countText: String,
+    collapsed: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    startPadding: Dp = 10.dp
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggle)
+            .padding(start = startPadding, end = 8.dp, top = 10.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .height(14.dp)
+                .clip(GroupBarShape)
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        CollapseArrow(
+            collapsed = collapsed,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 4.dp)
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 2.dp)
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = countText,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 /** 二级小节头：进行中 / 已满待五阶 / 已完成。左侧竖条标色，整行可点击。 */
@@ -100,38 +151,13 @@ fun SectionHeader(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    GroupHeader(
+        title = sectionTitle(section),
+        countText = "$count 张",
+        collapsed = collapsed,
+        onToggle = onToggle,
         modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onToggle)
-            .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            Modifier
-                .width(3.dp)
-                .height(14.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(MaterialTheme.colorScheme.primary)
-        )
-        CollapseArrow(
-            collapsed = collapsed,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-        Text(
-            text = sectionTitle(section),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 2.dp)
-        )
-        Spacer(Modifier.weight(1f))
-        Text(
-            text = "$count 张",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+    )
 }
 
 /** 三级颜色组表头：色点 + 色名 + 张数，缩进比状态小节更深一层。 */
@@ -141,13 +167,14 @@ fun ColorHeader(
     count: Int,
     collapsed: Boolean,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startPadding: Dp = 22.dp
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onToggle)
-            .padding(start = 22.dp, end = 8.dp, top = 8.dp, bottom = 2.dp),
+            .padding(start = startPadding, end = 8.dp, top = 8.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         CollapseArrow(
@@ -163,7 +190,7 @@ fun ColorHeader(
                 .background(color.indicatorColor())
         )
         Text(
-            text = "${color.displayName}色",
+            text = "${color.displayName}卡",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 6.dp)
@@ -178,7 +205,7 @@ fun ColorHeader(
 }
 
 @Composable
-private fun CollapseArrow(
+internal fun CollapseArrow(
     collapsed: Boolean,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier: Modifier = Modifier
@@ -204,7 +231,7 @@ private fun sectionTitle(section: DisplaySection): String = when (section) {
 }
 
 /** 色点颜色，仅用于表头指示；卡片本身依赖图片底色，不再标色。 */
-private fun PlantColor.indicatorColor(): Color = when (this) {
+internal fun PlantColor.indicatorColor(): Color = when (this) {
     PlantColor.WHITE -> Color(0xFFB0BEC5)
     PlantColor.GREEN -> Color(0xFF4CAF50)
     PlantColor.BLUE -> Color(0xFF2196F3)

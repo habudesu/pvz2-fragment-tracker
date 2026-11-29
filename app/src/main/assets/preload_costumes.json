@@ -1,0 +1,1020 @@
+[
+  {
+    "plant": "白萝卜",
+    "color": "WHITE",
+    "costumes": [
+      "白萝卜装扮"
+    ]
+  },
+  {
+    "plant": "巴豆",
+    "color": "WHITE",
+    "costumes": [
+      "巴豆装扮",
+      "巴豆围巾"
+    ]
+  },
+  {
+    "plant": "冰冻生菜",
+    "color": "WHITE",
+    "costumes": [
+      "生菜装扮"
+    ]
+  },
+  {
+    "plant": "缠绕水草",
+    "color": "WHITE",
+    "costumes": [
+      "水草装扮"
+    ]
+  },
+  {
+    "plant": "磁力菇",
+    "color": "WHITE",
+    "costumes": [
+      "磁力菇装扮"
+    ]
+  },
+  {
+    "plant": "大丽菊",
+    "color": "WHITE",
+    "costumes": [
+      "大丽菊装扮",
+      "大丽菊面具"
+    ]
+  },
+  {
+    "plant": "胆小荆棘",
+    "color": "WHITE",
+    "costumes": [
+      "荆棘装扮"
+    ]
+  },
+  {
+    "plant": "灯笼草",
+    "color": "WHITE",
+    "costumes": [
+      "灯笼草装扮"
+    ]
+  },
+  {
+    "plant": "大喷菇",
+    "color": "WHITE",
+    "costumes": [
+      "大喷菇装扮"
+    ]
+  },
+  {
+    "plant": "花生射手",
+    "color": "WHITE",
+    "costumes": [
+      "花生装扮"
+    ]
+  },
+  {
+    "plant": "黄金蓓蕾",
+    "color": "WHITE",
+    "costumes": [
+      "蓓蕾装扮"
+    ]
+  },
+  {
+    "plant": "火葫芦",
+    "color": "WHITE",
+    "costumes": [
+      "火葫芦装扮"
+    ]
+  },
+  {
+    "plant": "地刺",
+    "color": "WHITE",
+    "costumes": [
+      "地刺装扮"
+    ]
+  },
+  {
+    "plant": "坚果",
+    "color": "WHITE",
+    "costumes": [
+      "坚果装扮"
+    ]
+  },
+  {
+    "plant": "卷心菜投手",
+    "color": "WHITE",
+    "costumes": [
+      "卷心菜装扮"
+    ]
+  },
+  {
+    "plant": "平顶菇",
+    "color": "WHITE",
+    "costumes": [
+      "平顶菇装扮"
+    ]
+  },
+  {
+    "plant": "双向射手",
+    "color": "WHITE",
+    "costumes": [
+      "双向装扮"
+    ]
+  },
+  {
+    "plant": "弹簧豆",
+    "color": "WHITE",
+    "costumes": [
+      "弹簧豆装扮",
+      "弹簧豆草裙"
+    ]
+  },
+  {
+    "plant": "土豆地雷",
+    "color": "WHITE",
+    "costumes": [
+      "土豆雷装扮"
+    ]
+  },
+  {
+    "plant": "豌豆射手",
+    "color": "WHITE",
+    "costumes": [
+      "豌豆装扮"
+    ]
+  },
+  {
+    "plant": "仙桃",
+    "color": "WHITE",
+    "costumes": [
+      "仙桃装扮"
+    ]
+  },
+  {
+    "plant": "向日葵",
+    "color": "WHITE",
+    "costumes": [
+      "向日葵装扮"
+    ]
+  },
+  {
+    "plant": "小喷菇",
+    "color": "WHITE",
+    "costumes": [
+      "小喷菇装扮"
+    ]
+  },
+  {
+    "plant": "玉米投手",
+    "color": "WHITE",
+    "costumes": [
+      "绅士套装",
+      "玉米装扮"
+    ]
+  },
+  {
+    "plant": "竹笋",
+    "color": "WHITE",
+    "costumes": [
+      "竹笋装扮"
+    ]
+  },
+  {
+    "plant": "爆炸坚果",
+    "color": "GREEN",
+    "costumes": [
+      "爆炸坚果装扮"
+    ]
+  },
+  {
+    "plant": "大蒜",
+    "color": "GREEN",
+    "costumes": [
+      "大蒜装扮",
+      "硅胶手套"
+    ]
+  },
+  {
+    "plant": "西瓜投手",
+    "color": "GREEN",
+    "costumes": [
+      "西瓜装扮"
+    ]
+  },
+  {
+    "plant": "香水蘑菇",
+    "color": "GREEN",
+    "costumes": [
+      "蘑菇装扮"
+    ]
+  },
+  {
+    "plant": "眩晕洋葱",
+    "color": "GREEN",
+    "costumes": [
+      "洋葱装扮",
+      "飞行套装"
+    ]
+  },
+  {
+    "plant": "树脂投手",
+    "color": "GREEN",
+    "costumes": [
+      "树脂装扮"
+    ]
+  },
+  {
+    "plant": "大王花",
+    "color": "GREEN",
+    "costumes": [
+      "大王花装扮"
+    ]
+  },
+  {
+    "plant": "电离红掌",
+    "color": "GREEN",
+    "costumes": [
+      "电离红掌装扮"
+    ]
+  },
+  {
+    "plant": "飞碟瓜",
+    "color": "GREEN",
+    "costumes": [
+      "飞碟瓜装扮"
+    ]
+  },
+  {
+    "plant": "钢地刺",
+    "color": "GREEN",
+    "costumes": [
+      "钢地刺装扮",
+      "钢地刺单片镜",
+      "钢地刺护目镜"
+    ]
+  },
+  {
+    "plant": "高坚果",
+    "color": "GREEN",
+    "costumes": [
+      "高坚果装扮"
+    ]
+  },
+  {
+    "plant": "火焰豌豆射手",
+    "color": "GREEN",
+    "costumes": [
+      "火豌装扮"
+    ]
+  },
+  {
+    "plant": "机枪石榴",
+    "color": "GREEN",
+    "costumes": [
+      "机枪石榴装扮"
+    ]
+  },
+  {
+    "plant": "棱镜草",
+    "color": "GREEN",
+    "costumes": [
+      "棱镜草装扮",
+      "棱镜草礼帽"
+    ]
+  },
+  {
+    "plant": "三重射手",
+    "color": "GREEN",
+    "costumes": [
+      "三重装扮"
+    ]
+  },
+  {
+    "plant": "菠萝蜜",
+    "color": "GREEN",
+    "costumes": [
+      "蜜帝装扮"
+    ]
+  },
+  {
+    "plant": "回旋镖射手",
+    "color": "GREEN",
+    "costumes": [
+      "回旋镖装扮"
+    ]
+  },
+  {
+    "plant": "旋风橡果",
+    "color": "GREEN",
+    "costumes": [
+      "橡果装扮"
+    ]
+  },
+  {
+    "plant": "旋转菠萝",
+    "color": "GREEN",
+    "costumes": [
+      "菠萝装扮"
+    ]
+  },
+  {
+    "plant": "旋转芜菁",
+    "color": "GREEN",
+    "costumes": [
+      "芜菁装扮"
+    ]
+  },
+  {
+    "plant": "旋涡枇杷",
+    "color": "GREEN",
+    "costumes": [
+      "枇杷装扮"
+    ]
+  },
+  {
+    "plant": "月光花",
+    "color": "GREEN",
+    "costumes": [
+      "月光花装扮"
+    ]
+  },
+  {
+    "plant": "甜薯",
+    "color": "GREEN",
+    "costumes": [
+      "甜薯装扮"
+    ]
+  },
+  {
+    "plant": "寒冰射手",
+    "color": "GREEN",
+    "costumes": [
+      "寒冰装扮",
+      "寒冰射手棉帽"
+    ]
+  },
+  {
+    "plant": "豌豆荚",
+    "color": "GREEN",
+    "costumes": [
+      "豌豆荚装扮"
+    ]
+  },
+  {
+    "plant": "闪电芦苇",
+    "color": "GREEN",
+    "costumes": [
+      "芦苇装扮",
+      "兔耳装扮"
+    ]
+  },
+  {
+    "plant": "榴莲",
+    "color": "GREEN",
+    "costumes": [
+      "榴莲装扮",
+      "榴莲球衣"
+    ]
+  },
+  {
+    "plant": "火炬树桩",
+    "color": "GREEN",
+    "costumes": [
+      "树桩装扮",
+      "树桩蓝色泳镜"
+    ]
+  },
+  {
+    "plant": "竹小弟",
+    "color": "GREEN",
+    "costumes": [
+      "竹小弟装扮"
+    ]
+  },
+  {
+    "plant": "板栗小队",
+    "color": "BLUE",
+    "costumes": [
+      "板栗装扮"
+    ]
+  },
+  {
+    "plant": "阿.开.木.木.",
+    "color": "BLUE",
+    "costumes": [
+      "阿开木木装扮",
+      "阿开木木头带"
+    ]
+  },
+  {
+    "plant": "孢子菇",
+    "color": "BLUE",
+    "costumes": [
+      "孢子菇装扮",
+      "蓝色折纸帽"
+    ]
+  },
+  {
+    "plant": "菜问",
+    "color": "BLUE",
+    "costumes": [
+      "菜问装扮"
+    ]
+  },
+  {
+    "plant": "大力花菜",
+    "color": "BLUE",
+    "costumes": [
+      "花菜装扮"
+    ]
+  },
+  {
+    "plant": "大嘴花",
+    "color": "BLUE",
+    "costumes": [
+      "大嘴花装扮"
+    ]
+  },
+  {
+    "plant": "导向蓟",
+    "color": "BLUE",
+    "costumes": [
+      "导向蓟装扮"
+    ]
+  },
+  {
+    "plant": "捣蛋萝卜",
+    "color": "BLUE",
+    "costumes": [
+      "萝卜装扮"
+    ]
+  },
+  {
+    "plant": "毒影菇",
+    "color": "BLUE",
+    "costumes": [
+      "毒影菇装扮"
+    ]
+  },
+  {
+    "plant": "鳄梨",
+    "color": "BLUE",
+    "costumes": [
+      "鳄梨装扮"
+    ]
+  },
+  {
+    "plant": "番莲工程师",
+    "color": "BLUE",
+    "costumes": [
+      "番莲工程师装扮"
+    ]
+  },
+  {
+    "plant": "胡萝卜导弹车",
+    "color": "BLUE",
+    "costumes": [
+      "胡萝卜装扮"
+    ]
+  },
+  {
+    "plant": "火爆辣椒",
+    "color": "BLUE",
+    "costumes": [
+      "辣椒装扮"
+    ]
+  },
+  {
+    "plant": "火龙果",
+    "color": "BLUE",
+    "costumes": [
+      "火龙果装扮"
+    ]
+  },
+  {
+    "plant": "红针花",
+    "color": "BLUE",
+    "costumes": [
+      "红针花装扮",
+      "探险帽"
+    ]
+  },
+  {
+    "plant": "激光豆",
+    "color": "BLUE",
+    "costumes": [
+      "激光豆装扮",
+      "激光豆金锤"
+    ]
+  },
+  {
+    "plant": "金蟾菇",
+    "color": "BLUE",
+    "costumes": [
+      "金蟾菇装扮",
+      "金蟾菇爆炸头"
+    ]
+  },
+  {
+    "plant": "橡木弓手",
+    "color": "BLUE",
+    "costumes": [
+      "橡木弓手装扮"
+    ]
+  },
+  {
+    "plant": "莲小蓬",
+    "color": "BLUE",
+    "costumes": [
+      "莲小蓬装扮"
+    ]
+  },
+  {
+    "plant": "铃儿草投手",
+    "color": "BLUE",
+    "costumes": [
+      "铃儿草装扮",
+      "铃儿草蝴蝶结"
+    ]
+  },
+  {
+    "plant": "龙舌兰",
+    "color": "BLUE",
+    "costumes": [
+      "龙舌兰装扮"
+    ]
+  },
+  {
+    "plant": "芦笋战机",
+    "color": "BLUE",
+    "costumes": [
+      "芦笋装扮"
+    ]
+  },
+  {
+    "plant": "玫瑰剑客",
+    "color": "BLUE",
+    "costumes": [
+      "玫瑰装扮"
+    ]
+  },
+  {
+    "plant": "梅小美",
+    "color": "BLUE",
+    "costumes": [
+      "梅小美装扮"
+    ]
+  },
+  {
+    "plant": "魅惑菇",
+    "color": "BLUE",
+    "costumes": [
+      "魅惑菇装扮"
+    ]
+  },
+  {
+    "plant": "棉小雪",
+    "color": "BLUE",
+    "costumes": [
+      "棉小雪装扮"
+    ]
+  },
+  {
+    "plant": "魔音甜菜",
+    "color": "BLUE",
+    "costumes": [
+      "甜菜装扮"
+    ]
+  },
+  {
+    "plant": "南瓜巫师",
+    "color": "BLUE",
+    "costumes": [
+      "南瓜装扮"
+    ]
+  },
+  {
+    "plant": "全息坚果",
+    "color": "BLUE",
+    "costumes": [
+      "全息坚果装扮"
+    ]
+  },
+  {
+    "plant": "樱桃炸弹",
+    "color": "BLUE",
+    "costumes": [
+      "樱桃装扮"
+    ]
+  },
+  {
+    "plant": "双胞向日葵",
+    "color": "BLUE",
+    "costumes": [
+      "双胞装扮",
+      "双胞礼帽"
+    ]
+  },
+  {
+    "plant": "双重射手",
+    "color": "BLUE",
+    "costumes": [
+      "双重射手装扮",
+      "双重棉帽"
+    ]
+  },
+  {
+    "plant": "窝瓜",
+    "color": "BLUE",
+    "costumes": [
+      "窝瓜装扮",
+      "窝瓜头带"
+    ]
+  },
+  {
+    "plant": "星星果",
+    "color": "BLUE",
+    "costumes": [
+      "星星果装扮",
+      "星星果假发"
+    ]
+  },
+  {
+    "plant": "原始向日葵",
+    "color": "BLUE",
+    "costumes": [
+      "原葵装扮"
+    ]
+  },
+  {
+    "plant": "原始豌豆射手",
+    "color": "BLUE",
+    "costumes": [
+      "原豌装扮",
+      "原豌浴帽"
+    ]
+  },
+  {
+    "plant": "原始坚果墙",
+    "color": "BLUE",
+    "costumes": [
+      "原坚装扮"
+    ]
+  },
+  {
+    "plant": "岩浆番石榴",
+    "color": "BLUE",
+    "costumes": [
+      "番石榴装扮",
+      "番石榴花圈"
+    ]
+  },
+  {
+    "plant": "辣椒投手",
+    "color": "BLUE",
+    "costumes": [
+      "辣椒投手装扮"
+    ]
+  },
+  {
+    "plant": "潜伏芹菜",
+    "color": "BLUE",
+    "costumes": [
+      "芹菜装扮"
+    ]
+  },
+  {
+    "plant": "竹员外",
+    "color": "BLUE",
+    "costumes": [
+      "竹员外装扮"
+    ]
+  },
+  {
+    "plant": "暗樱草",
+    "color": "PURPLE",
+    "costumes": [
+      "暗樱草装扮"
+    ]
+  },
+  {
+    "plant": "夜影龙葵",
+    "color": "PURPLE",
+    "costumes": [
+      "龙葵装扮"
+    ]
+  },
+  {
+    "plant": "蚕豆突击队",
+    "color": "PURPLE",
+    "costumes": [
+      "蚕豆装扮"
+    ]
+  },
+  {
+    "plant": "吹风荚兰",
+    "color": "PURPLE",
+    "costumes": [
+      "吹风荚兰装扮"
+    ]
+  },
+  {
+    "plant": "向日葵歌手",
+    "color": "PURPLE",
+    "costumes": [
+      "歌葵装扮"
+    ]
+  },
+  {
+    "plant": "电击蓝莓",
+    "color": "PURPLE",
+    "costumes": [
+      "蓝莓装扮",
+      "三孔插座"
+    ]
+  },
+  {
+    "plant": "火柴花拳手",
+    "color": "PURPLE",
+    "costumes": [
+      "火柴花装扮"
+    ]
+  },
+  {
+    "plant": "莲藕射手",
+    "color": "PURPLE",
+    "costumes": [
+      "莲藕装扮"
+    ]
+  },
+  {
+    "plant": "烈焰菇",
+    "color": "PURPLE",
+    "costumes": [
+      "烈焰菇装扮"
+    ]
+  },
+  {
+    "plant": "龙吼草",
+    "color": "PURPLE",
+    "costumes": [
+      "龙吼草装扮"
+    ]
+  },
+  {
+    "plant": "热辣海枣",
+    "color": "PURPLE",
+    "costumes": [
+      "海枣装扮"
+    ]
+  },
+  {
+    "plant": "缩小紫罗兰",
+    "color": "PURPLE",
+    "costumes": [
+      "紫罗兰装扮"
+    ]
+  },
+  {
+    "plant": "椰子加农炮",
+    "color": "PURPLE",
+    "costumes": [
+      "椰子炮装扮"
+    ]
+  },
+  {
+    "plant": "野兽猕猴桃",
+    "color": "PURPLE",
+    "costumes": [
+      "野兽猕猴桃装扮",
+      "野兽猕猴桃头饰"
+    ]
+  },
+  {
+    "plant": "甜菜护卫",
+    "color": "PURPLE",
+    "costumes": [
+      "甜菜护卫装扮",
+      "甜菜腰带"
+    ]
+  },
+  {
+    "plant": "原始土豆地雷",
+    "color": "PURPLE",
+    "costumes": [
+      "土豆雷装扮",
+      "虎纹装扮"
+    ]
+  },
+  {
+    "plant": "猕猴桃",
+    "color": "PURPLE",
+    "costumes": [
+      "猕猴桃装扮"
+    ]
+  },
+  {
+    "plant": "蒲公英",
+    "color": "PURPLE",
+    "costumes": [
+      "蒲公英装扮"
+    ]
+  },
+  {
+    "plant": "白瓜相扑手",
+    "color": "ORANGE",
+    "costumes": [
+      "白瓜装扮"
+    ]
+  },
+  {
+    "plant": "保龄泡泡",
+    "color": "ORANGE",
+    "costumes": [
+      "保龄泡泡装扮"
+    ]
+  },
+  {
+    "plant": "爆裂葡萄",
+    "color": "ORANGE",
+    "costumes": [
+      "葡萄装扮"
+    ]
+  },
+  {
+    "plant": "超能花菜",
+    "color": "ORANGE",
+    "costumes": [
+      "超能花菜装扮"
+    ]
+  },
+  {
+    "plant": "冰龙草",
+    "color": "ORANGE",
+    "costumes": [
+      "冰龙草装扮",
+      "冰淇淋"
+    ]
+  },
+  {
+    "plant": "冰西瓜投手",
+    "color": "ORANGE",
+    "costumes": [
+      "冰西瓜装扮",
+      "冰西瓜绒帽",
+      "冰西瓜夹子风扇"
+    ]
+  },
+  {
+    "plant": "充能柚子",
+    "color": "ORANGE",
+    "costumes": [
+      "柚子装扮",
+      "冰杯帽"
+    ]
+  },
+  {
+    "plant": "电流醋栗",
+    "color": "ORANGE",
+    "costumes": [
+      "电流醋栗装扮",
+      "节能灯"
+    ]
+  },
+  {
+    "plant": "防风草",
+    "color": "ORANGE",
+    "costumes": [
+      "防风草装扮",
+      "蟹壳帽"
+    ]
+  },
+  {
+    "plant": "火焰花女王",
+    "color": "ORANGE",
+    "costumes": [
+      "女王装扮"
+    ]
+  },
+  {
+    "plant": "寒冰菇",
+    "color": "ORANGE",
+    "costumes": [
+      "寒冰菇装扮"
+    ]
+  },
+  {
+    "plant": "机枪豌豆",
+    "color": "ORANGE",
+    "costumes": [
+      "机枪装扮"
+    ]
+  },
+  {
+    "plant": "金缕梅女巫",
+    "color": "ORANGE",
+    "costumes": [
+      "金缕梅装扮",
+      "睡帽"
+    ]
+  },
+  {
+    "plant": "喇叭花",
+    "color": "ORANGE",
+    "costumes": [
+      "喇叭花装扮"
+    ]
+  },
+  {
+    "plant": "猫尾草",
+    "color": "ORANGE",
+    "costumes": [
+      "猫尾草装扮"
+    ]
+  },
+  {
+    "plant": "幽暮投手",
+    "color": "ORANGE",
+    "costumes": [
+      "幽暮投手装扮",
+      "鸭舌帽"
+    ]
+  },
+  {
+    "plant": "魔术菇",
+    "color": "ORANGE",
+    "costumes": [
+      "魔术菇装扮"
+    ]
+  },
+  {
+    "plant": "强酸柠檬",
+    "color": "ORANGE",
+    "costumes": [
+      "柠檬装扮"
+    ]
+  },
+  {
+    "plant": "逃脱树根",
+    "color": "ORANGE",
+    "costumes": [
+      "西部警长帽"
+    ]
+  },
+  {
+    "plant": "天使星星果",
+    "color": "ORANGE",
+    "costumes": [
+      "天使星装扮"
+    ]
+  },
+  {
+    "plant": "香蕉火箭炮",
+    "color": "ORANGE",
+    "costumes": [
+      "香蕉装扮"
+    ]
+  },
+  {
+    "plant": "阳光菇",
+    "color": "ORANGE",
+    "costumes": [
+      "阳光菇装扮"
+    ]
+  },
+  {
+    "plant": "玉米加农炮",
+    "color": "ORANGE",
+    "costumes": [
+      "玉米加农炮装扮"
+    ]
+  },
+  {
+    "plant": "原始大王花",
+    "color": "ORANGE",
+    "costumes": [
+      "原始大王花装扮"
+    ]
+  },
+  {
+    "plant": "蔗师父",
+    "color": "ORANGE",
+    "costumes": [
+      "蔗师父装扮"
+    ]
+  },
+  {
+    "plant": "炙热山葵",
+    "color": "ORANGE",
+    "costumes": [
+      "山葵装扮"
+    ]
+  },
+  {
+    "plant": "火龙草",
+    "color": "ORANGE",
+    "costumes": [
+      "火龙草装扮",
+      "兔耳帽"
+    ]
+  }
+]

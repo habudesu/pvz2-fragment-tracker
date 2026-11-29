@@ -14,7 +14,7 @@ private val Context.dataStore by preferencesDataStore(name = "pvz2tool_settings"
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 /** 配色方案；默认方案即紫色，不再单列一项紫色。 */
-enum class ColorSchemeChoice { DEFAULT, BLUE, GREEN, ORANGE, DYNAMIC }
+enum class ColorSchemeChoice { DEFAULT, BLUE, GREEN, ORANGE, RED, TEAL, DYNAMIC }
 
 /** 设置页「管理计数器」栏目的折叠 id，与 SettingsScreen 共用。 */
 const val SETTINGS_CARDS_GROUP_ID = "settings-cards"
@@ -31,6 +31,8 @@ private val DEFAULT_COLLAPSED_GROUPS = setOf(
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val colorScheme: ColorSchemeChoice = ColorSchemeChoice.DEFAULT,
+    /** 深色模式下是否用纯黑背景（AMOLED 省电/更纯正的黑）。 */
+    val pureBlack: Boolean = false,
     /** 首次启动引导是否已经展示过。 */
     val guideShown: Boolean = false,
     /** 设置页里被折叠的栏目 id，属于设备本地偏好。 */
@@ -43,6 +45,7 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val THEME = stringPreferencesKey("theme_mode")
         val SCHEME = stringPreferencesKey("color_scheme")
+        val PURE_BLACK = booleanPreferencesKey("pure_black")
         val GUIDE_SHOWN = booleanPreferencesKey("guide_shown")
         val COLLAPSED = stringSetPreferencesKey("collapsed_groups")
         val ABOUT_DEFAULT_APPLIED = booleanPreferencesKey("about_default_collapsed_applied")
@@ -56,6 +59,7 @@ class SettingsRepository(private val context: Context) {
             colorScheme = prefs[Keys.SCHEME]
                 ?.let { runCatching { ColorSchemeChoice.valueOf(it) }.getOrNull() }
                 ?: ColorSchemeChoice.DEFAULT,
+            pureBlack = prefs[Keys.PURE_BLACK] ?: false,
             guideShown = prefs[Keys.GUIDE_SHOWN] ?: false,
             collapsedGroupIds = prefs[Keys.COLLAPSED] ?: DEFAULT_COLLAPSED_GROUPS
         )
@@ -67,6 +71,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setColorScheme(scheme: ColorSchemeChoice) {
         context.dataStore.edit { it[Keys.SCHEME] = scheme.name }
+    }
+
+    suspend fun setPureBlack(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.PURE_BLACK] = enabled }
     }
 
     /** 标记首次引导已展示，之后不再弹出。 */

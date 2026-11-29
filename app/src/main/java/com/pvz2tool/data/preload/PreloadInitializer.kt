@@ -9,7 +9,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
-/** 首次启动从 assets 灌入预置卡片数据（仅当表为空）。 */
+/**
+ * 启动时同步 assets 里的预置卡片：
+ * 首次全部灌入；之后只补库里没有的植物（新版本新增），不动已有进度。
+ */
 class PreloadInitializer(
     context: Context,
     private val cardDao: PlantCardDao
@@ -17,13 +20,20 @@ class PreloadInitializer(
     private val assets = context.applicationContext.assets
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun initializeIfEmpty() = withContext(Dispatchers.IO) {
-        if (cardDao.count() == 0) {
+    suspend fun seedMissing() = withContext(Dispatchers.IO) {
+        val dtos = decodeCards(readAsset("preload_cards.json"))
+        if (dtos.isEmpty()) return@withContext
+
+        val existing = cardDao.getAll()
+        val titles = existing.mapTo(HashSet()) { it.title }
+        val keys = existing.mapTo(HashSet()) { it.stableKey }
+        val missing = dtos.filter { dto ->
+            val key = dto.stableKey
+            dto.title !in titles && (key == null || key !in keys)
+        }
+        if (missing.isNotEmpty()) {
             val now = System.currentTimeMillis()
-            val dtos = decodeCards(readAsset("preload_cards.json"))
-            if (dtos.isNotEmpty()) {
-                cardDao.insertAll(dtos.map { it.toEntity(now) })
-            }
+            cardDao.insertAll(missing.map { it.toEntity(now) })
         }
     }
 

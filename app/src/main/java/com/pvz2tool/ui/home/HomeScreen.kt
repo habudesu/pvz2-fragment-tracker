@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -30,7 +32,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +46,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,10 +57,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -72,7 +74,9 @@ import com.pvz2tool.domain.Grouping
 import com.pvz2tool.domain.PlantCardUi
 import com.pvz2tool.domain.SolutionSummary
 import com.pvz2tool.ui.common.CardEditorDialog
+import com.pvz2tool.ui.common.EditProgressDialog
 import com.pvz2tool.ui.common.EmptyState
+import com.pvz2tool.ui.common.LocalWideLayout
 import com.pvz2tool.ui.common.SolutionIcon
 import kotlinx.coroutines.launch
 
@@ -85,10 +89,21 @@ private val CollapsePlacementSpec = tween<IntOffset>(
     easing = FastOutSlowInEasing
 )
 
+/** 折叠位移动画；disabled 时返回空 modifier，用来判断动画节点的开销。 */
+private fun LazyGridItemScope.gridItemAnim(disabled: Boolean): Modifier =
+    if (disabled) {
+        Modifier
+    } else {
+        Modifier.animateItem(
+            fadeInSpec = null,
+            fadeOutSpec = null,
+            placementSpec = CollapsePlacementSpec
+        )
+    }
+
 /** 路由层：创建/持有 ViewModel，收集状态后交给无状态的 [HomeScreen]。 */
 @Composable
 fun HomeRoute(
-    onOpenSettings: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -96,9 +111,13 @@ fun HomeRoute(
     // 每次进入主页按当前进度重建排序；页面内的加减不触发重排，避免误触
     LaunchedEffect(Unit) { viewModel.refreshLayout() }
 
+    // 卡片回调用 remember 固定实例：方法引用每次重组都是新对象，
+    // 会让强跳过失效，导致点某张卡 +/- 时其余卡片也整卡重组。
+    val onAddFragments = remember(viewModel) { { id: Long, delta: Int -> viewModel.addFragments(id, delta) } }
+
     HomeScreen(
         state = state,
-        onAddFragments = viewModel::addFragments,
+        onAddFragments = onAddFragments,
         onAddSolution = viewModel::addSolution,
         onSetSolution = viewModel::setSolution,
         onSaveProgress = viewModel::saveProgress,
@@ -106,13 +125,12 @@ fun HomeRoute(
         onToggleCollapsed = viewModel::toggleCollapsed,
         onQueryChange = viewModel::setQuery,
         onRefreshLayout = viewModel::refreshLayout,
-        onOpenSettings = onOpenSettings,
         onDismissGuide = viewModel::dismissGuide
     )
 }
 
 /**
- * 主页（参考文档 §11）：顶栏（刷新排序 + 设置）+ 分组网格 + 其他道具汇总 + 编辑进度弹窗。
+ * 主页（参考文档 §11）：顶栏（刷新排序 + 设置）+ 分组网格 + 培养液汇总 + 编辑进度弹窗。
  * 「已完成」小节可以折叠，不再提供整段隐藏开关。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -123,18 +141,24 @@ fun HomeScreen(
     onAddSolution: (PlantColor, Int) -> Unit,
     onSetSolution: (PlantColor, Int) -> Unit,
     onSaveProgress: (PlantCardEntity, Int, Int) -> Unit,
-    onSaveCardInfo: (PlantCardEntity, String, String?, PlantColor, Boolean, FifthTierStatus, Int) -> Unit,
+    onSaveCardInfo: (PlantCardEntity, String, String?, FifthTierStatus, Int) -> Unit,
     onToggleCollapsed: (String) -> Unit,
     onQueryChange: (String) -> Unit,
     onRefreshLayout: () -> Unit,
-    onOpenSettings: () -> Unit,
     onDismissGuide: () -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
+    val isWide = LocalWideLayout.current
+    // 手机上滑隐藏顶栏；平板保持 1.0 的静态顶栏——顶栏逐帧重排在大网格上会把滚动拖卡
+    val scrollBehavior = if (isWide) null else TopAppBarDefaults.enterAlwaysScrollBehavior()
+    // 平板：只有列表停稳时才挂位移动画节点，滚动过程中不挂，省掉每张卡的动画开销；
+    // 手机上滚动本身不重（卡片少、有顶栏回收），动画常驻
+    val gridState = rememberLazyGridState()
+    val animateItems = !isWide || !gridState.isScrollInProgress
     // 搜索时忽略折叠状态：默认折叠的二级小节会把搜索结果全部藏起来；
-    // 「其他道具」块不跟随搜索，仍按自己的折叠状态显示
+    // 「培养液」块不跟随搜索，仍按自己的折叠状态显示
     val effectiveCollapsedIds =
         if (state.query.isNotBlank()) emptySet() else state.collapsedIds
     // 只在有需求或已有数量时显示汇总块，条件只算一次
@@ -144,7 +168,7 @@ fun HomeScreen(
     var editing by remember { mutableStateOf<PlantCardUi?>(null) }
     // 正在编辑卡片基础信息
     var editingInfo by remember { mutableStateOf<PlantCardUi?>(null) }
-    // 正在编辑其他道具的已有数量
+    // 正在编辑培养液的已有数量
     var editingSolution by remember { mutableStateOf<SolutionSummary?>(null) }
     // 搜索栏是否展开；关键字本身存在 ViewModel 里
     var searchActive by remember { mutableStateOf(state.query.isNotEmpty()) }
@@ -197,11 +221,9 @@ fun HomeScreen(
                         }) {
                             Icon(Icons.Default.Refresh, contentDescription = "刷新排序")
                         }
-                        IconButton(onClick = onOpenSettings) {
-                            Icon(Icons.Default.Settings, contentDescription = "设置")
-                        }
                     }
-                }
+                },
+                scrollBehavior = scrollBehavior
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -238,17 +260,33 @@ fun HomeScreen(
             }
 
             else -> LazyVerticalGrid(
-                // 360dp 手机约 3 列；平板/横屏按宽度自动加列
+                // 卡片尺寸与手机一致：360dp 手机约 3 列，平板/横屏只增加列数
                 columns = GridCells.Adaptive(minSize = 110.dp),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(start = 6.dp, end = 6.dp, bottom = 24.dp),
+                // 滚动状态要读 isScrollInProgress，决定是否挂位移动画
+                state = gridState,
+                modifier = if (scrollBehavior != null) {
+                    // 手机：内容可滚到顶栏下面，顶栏随滚动收起
+                    Modifier
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection)
+                } else {
+                    // 平板：与 1.0 一致，列表整体垫在顶栏下方，不与其重叠
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                },
+                // 手机把顶栏高度作为内容内边距；平板列表已垫在顶栏下，不再重复留白
+                contentPadding = PaddingValues(
+                    start = 6.dp,
+                    end = 6.dp,
+                    top = if (scrollBehavior != null) padding.calculateTopPadding() else 0.dp,
+                    bottom = 24.dp
+                ),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 state.blocks.forEach { block ->
-                    val blockId = Grouping.blockId(block.explorable)
+                    val blockId = Grouping.blockId()
                     val blockCollapsed = blockId in effectiveCollapsedIds
                     item(
                         key = blockId,
@@ -256,20 +294,15 @@ fun HomeScreen(
                         contentType = "header"
                     ) {
                         BlockHeader(
-                            explorable = block.explorable,
                             count = block.count,
                             collapsed = blockCollapsed,
                             onToggle = { onToggleCollapsed(blockId) },
-                            modifier = Modifier.animateItem(
-                                fadeInSpec = null,
-                                fadeOutSpec = null,
-                                placementSpec = CollapsePlacementSpec
-                            )
+                            modifier = gridItemAnim(!animateItems)
                         )
                     }
                     if (!blockCollapsed) {
                         block.sections.forEach { sectionGroup ->
-                            val sectionId = Grouping.sectionId(block.explorable, sectionGroup.section)
+                            val sectionId = Grouping.sectionId(sectionGroup.section)
                             val sectionCollapsed = sectionId in effectiveCollapsedIds
                             item(
                                 key = sectionId,
@@ -281,17 +314,12 @@ fun HomeScreen(
                                     count = sectionGroup.count,
                                     collapsed = sectionCollapsed,
                                     onToggle = { onToggleCollapsed(sectionId) },
-                                    modifier = Modifier.animateItem(
-                                        fadeInSpec = null,
-                                        fadeOutSpec = null,
-                                        placementSpec = CollapsePlacementSpec
-                                    )
+                                    modifier = gridItemAnim(!animateItems)
                                 )
                             }
                             if (!sectionCollapsed) {
                                 sectionGroup.colors.forEach { colorGroup ->
                                     val colorId = Grouping.colorGroupId(
-                                        explorable = block.explorable,
                                         section = sectionGroup.section,
                                         color = colorGroup.color
                                     )
@@ -306,11 +334,7 @@ fun HomeScreen(
                                             count = colorGroup.cards.size,
                                             collapsed = colorCollapsed,
                                             onToggle = { onToggleCollapsed(colorId) },
-                                            modifier = Modifier.animateItem(
-                                                fadeInSpec = null,
-                                                fadeOutSpec = null,
-                                                placementSpec = CollapsePlacementSpec
-                                            )
+                                            modifier = gridItemAnim(!animateItems)
                                         )
                                     }
                                     if (!colorCollapsed) {
@@ -319,23 +343,21 @@ fun HomeScreen(
                                             key = { "card-${it.entity.id}" },
                                             contentType = { "card" }
                                         ) { card ->
-                                            // 已完成的整段调暗，视觉上弱化。
-                                            // 只做位移不做淡入淡出：一次折叠可能牵动两三百张卡，
-                                            // 淡入淡出会让每一帧多算一遍，位移动画的开销固定且可控。
-                                            Box(
-                                                Modifier
-                                                    .animateItem(
-                                                        fadeInSpec = null,
-                                                        fadeOutSpec = null,
-                                                        placementSpec = CollapsePlacementSpec
-                                                    )
-                                                    .alpha(if (sectionGroup.dimmed) 0.55f else 1f)
-                                            ) {
+                                            // 平板上不挂位移动画——同屏卡片多，
+                                            // 每张卡的动画节点会成为滚动时的固定开销。
+                                            Box(gridItemAnim(!animateItems)) {
+                                                // onAdd 捕获的是方法引用（不稳定），固定实例避免
+                                                // 点某张卡 +/- 时整屏卡片都跟着重组
+                                                val onAdd = remember(card.entity.id, onAddFragments) {
+                                                    { delta: Int -> onAddFragments(card.entity.id, delta) }
+                                                }
                                                 PlantCardTile(
                                                     card = card,
-                                                    onAdd = { delta -> onAddFragments(card.entity.id, delta) },
+                                                    dimmed = sectionGroup.dimmed,
+                                                    onAdd = onAdd,
                                                     onEdit = { editing = card },
-                                                    onEditInfo = { editingInfo = card }
+                                                    onEditInfo = { editingInfo = card },
+                                                    animateCount = !isWide
                                                 )
                                             }
                                         }
@@ -353,15 +375,11 @@ fun HomeScreen(
                         contentType = "header"
                     ) {
                         PanelHeader(
-                            title = "其他道具",
+                            title = "培养液",
                             countText = null,
                             collapsed = solutionCollapsed,
                             onToggle = { onToggleCollapsed(Grouping.SOLUTION_GROUP_ID) },
-                            modifier = Modifier.animateItem(
-                                fadeInSpec = null,
-                                fadeOutSpec = null,
-                                placementSpec = CollapsePlacementSpec
-                            )
+                            modifier = gridItemAnim(!animateItems)
                         )
                     }
                     if (!solutionCollapsed) {
@@ -374,11 +392,7 @@ fun HomeScreen(
                                 solutions = relevantSolutions,
                                 onAddOwned = onAddSolution,
                                 onEditOwned = { editingSolution = it },
-                                modifier = Modifier.animateItem(
-                                    fadeInSpec = null,
-                                    fadeOutSpec = null,
-                                    placementSpec = CollapsePlacementSpec
-                                )
+                                modifier = gridItemAnim(!animateItems)
                             )
                         }
                     }
@@ -409,8 +423,8 @@ fun HomeScreen(
             CardEditorDialog(
                 initial = card.entity,
                 onDismiss = { editingInfo = null },
-                onSave = { title, url, color, explorable, status, maxTier ->
-                    onSaveCardInfo(card.entity, title, url, color, explorable, status, maxTier)
+                onSave = { title, url, status, maxTier ->
+                    onSaveCardInfo(card.entity, title, url, status, maxTier)
                     editingInfo = null
                 }
             )
@@ -484,7 +498,7 @@ private fun SearchTitleField(
     )
 }
 
-/** 其他道具汇总内容：已有数量可加减，点数字可直接输入；需求用固定宽度对齐。 */
+/** 培养液汇总内容：已有数量可加减，点数字可直接输入；需求用固定宽度对齐。 */
 @Composable
 private fun SolutionFooter(
     solutions: List<SolutionSummary>,
@@ -506,7 +520,7 @@ private fun SolutionFooter(
             ) {
                 SolutionIcon(color = summary.color, modifier = Modifier.size(26.dp))
                 Text(
-                    text = "${summary.color.displayName}色",
+                    text = "${summary.color.displayName}色培养液",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(start = 8.dp)
                 )
@@ -520,7 +534,7 @@ private fun SolutionFooter(
                 CounterButton(
                     text = "−",
                     enabled = summary.owned > 0,
-                    label = "${summary.color.displayName}色道具减一",
+                    label = "${summary.color.displayName}色培养液减一",
                     onClick = { onAddOwned(summary.color, -1) },
                     size = 24.dp
                 )
@@ -543,7 +557,7 @@ private fun SolutionFooter(
                 CounterButton(
                     text = "+",
                     enabled = true,
-                    label = "${summary.color.displayName}色道具加一",
+                    label = "${summary.color.displayName}色培养液加一",
                     onClick = { onAddOwned(summary.color, 1) },
                     size = 24.dp
                 )
@@ -566,81 +580,8 @@ private fun SolutionFooter(
     }
 }
 
-/** 编辑进度弹窗：阶数用 Chip 选择（只有几个取值），碎片手动填写；不自动升阶、不扣碎片。 */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun EditProgressDialog(
-    card: PlantCardUi,
-    onDismiss: () -> Unit,
-    onConfirm: (Int, Int) -> Unit
-) {
-    val entity = card.entity
-    var tier by remember(card) { mutableStateOf(entity.currentTier) }
-    var fragmentText by remember(card) { mutableStateOf(entity.currentFragments.toString()) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(entity.title) },
-        text = {
-            Column {
-                Text(
-                    text = "当前 ${entity.currentTier}/${entity.maxTier} 阶，已有 ${entity.currentFragments} 碎片",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "当前阶数",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(4.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    (0..entity.maxTier).forEach { option ->
-                        FilterChip(
-                            selected = tier == option,
-                            onClick = { tier = option },
-                            label = { Text("$option 阶") }
-                        )
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
-                    value = fragmentText,
-                    onValueChange = { fragmentText = it.filter { c -> c.isDigit() } },
-                    label = { Text("当前碎片") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (card.canPromote && tier < entity.maxTier) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "碎片已足够，请手动升阶。",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onConfirm(
-                    tier,
-                    fragmentText.toIntOrNull() ?: entity.currentFragments
-                )
-            }) { Text("保存") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("取消") }
-        }
-    )
-}
-
-/** 其他道具数量输入弹窗：点已有数量打开，直接填数字保存。 */
+/** 培养液数量输入弹窗：点已有数量打开，直接填数字保存。 */
 @Composable
 private fun SolutionCountDialog(
     color: PlantColor,
@@ -652,7 +593,7 @@ private fun SolutionCountDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("${color.displayName}色道具") },
+        title = { Text("${color.displayName}色培养液") },
         text = {
             OutlinedTextField(
                 value = text,

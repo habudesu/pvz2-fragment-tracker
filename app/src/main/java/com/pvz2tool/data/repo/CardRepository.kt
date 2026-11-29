@@ -3,10 +3,8 @@ package com.pvz2tool.data.repo
 import com.pvz2tool.data.dao.PlantCardDao
 import com.pvz2tool.data.entity.FifthTierStatus
 import com.pvz2tool.data.entity.PlantCardEntity
-import com.pvz2tool.data.entity.PlantColor
 import com.pvz2tool.data.entity.orderRank
 import kotlinx.coroutines.flow.Flow
-import java.util.UUID
 
 /** 卡片仓库：封装 DAO，集中做校验与业务规则。 */
 class CardRepository(private val dao: PlantCardDao) {
@@ -43,8 +41,6 @@ class CardRepository(private val dao: PlantCardDao) {
         card: PlantCardEntity,
         title: String,
         imageUrl: String?,
-        color: PlantColor,
-        explorable: Boolean,
         status: FifthTierStatus,
         requestedMaxTier: Int
     ) {
@@ -65,40 +61,10 @@ class CardRepository(private val dao: PlantCardDao) {
             card.copy(
                 title = title,
                 imageUrl = imageUrl,
-                color = color,
-                explorable = explorable,
                 fifthTierStatus = effectiveStatus,
                 maxTier = newMax,
                 currentTier = safeTier,
                 updatedAt = System.currentTimeMillis()
-            )
-        )
-    }
-
-    /** 新增计数器（用于新出植物）。 */
-    suspend fun addCard(
-        title: String,
-        imageUrl: String?,
-        color: PlantColor,
-        explorable: Boolean,
-        status: FifthTierStatus,
-        requestedMaxTier: Int
-    ) {
-        val now = System.currentTimeMillis()
-        val maxTier = resolveMaxForStatus(status, requestedMaxTier)
-        dao.insert(
-            PlantCardEntity(
-                stableKey = UUID.randomUUID().toString(),
-                title = title,
-                imageUrl = imageUrl,
-                color = color,
-                explorable = explorable,
-                fifthTierStatus = status,
-                currentTier = 0,
-                maxTier = maxTier,
-                currentFragments = 0,
-                createdAt = now,
-                updatedAt = now
             )
         )
     }

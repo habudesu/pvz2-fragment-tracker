@@ -6,6 +6,8 @@ import com.pvz2tool.data.io.ImportExportManager
 import com.pvz2tool.data.preload.BundledImages
 import com.pvz2tool.data.preload.PreloadInitializer
 import com.pvz2tool.data.repo.CardRepository
+import com.pvz2tool.data.repo.CostumeRepository
+import com.pvz2tool.data.repo.GuideRepository
 import com.pvz2tool.data.repo.SettingsRepository
 import com.pvz2tool.domain.PinyinInitials
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +21,8 @@ class AppContainer(context: Context) {
     val database: AppDatabase = AppDatabase.get(context)
     val cardRepository = CardRepository(database.plantCardDao())
     val settingsRepository = SettingsRepository(context)
+    val costumeRepository = CostumeRepository(context)
+    val guideRepository = GuideRepository(context, costumeRepository)
     val solutionDao = database.solutionDao()
     val bundledImages = BundledImages(context)
 
@@ -27,9 +31,11 @@ class AppContainer(context: Context) {
         context.applicationContext.assets.open("pinyin_initials.bin").use { it.readBytes() }
     )
     val importExportManager = ImportExportManager(
+        database = database,
         cardDao = database.plantCardDao(),
         solutionDao = database.solutionDao(),
         settingsRepository = settingsRepository,
+        costumeRepository = costumeRepository,
         localizeImage = bundledImages::localize
     )
 
@@ -41,7 +47,7 @@ class AppContainer(context: Context) {
             cardDao = database.plantCardDao()
         )
         scope.launch {
-            runCatching { initializer.initializeIfEmpty() }
+            runCatching { initializer.seedMissing() }
         }
         // 老安装已有折叠集合，补上新版默认折叠的栏目（只执行一次）
         scope.launch {
@@ -50,6 +56,10 @@ class AppContainer(context: Context) {
         // 把库里仍指向 CDN 的图片地址换成打包路径（幂等）
         scope.launch {
             runCatching { bundledImages.migrateStoredUrls(database.plantCardDao()) }
+        }
+        // 预解码打包图：卡片直接画位图，滚动时不再走 Coil 异步加载
+        scope.launch {
+            runCatching { bundledImages.preloadBitmaps() }
         }
     }
 }

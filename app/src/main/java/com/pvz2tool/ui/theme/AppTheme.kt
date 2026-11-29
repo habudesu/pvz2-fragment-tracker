@@ -35,6 +35,7 @@ import com.pvz2tool.data.repo.ThemeMode
 fun AppTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     colorScheme: ColorSchemeChoice = ColorSchemeChoice.DEFAULT,
+    pureBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
     // 先根据模式决定用深色还是浅色
@@ -45,13 +46,15 @@ fun AppTheme(
     }
 
     val context = LocalContext.current
-    val targetScheme: ColorScheme =
+    var targetScheme: ColorScheme =
         if (colorScheme == ColorSchemeChoice.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // 动态取色：从系统壁纸提取颜色
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         } else {
             presetScheme(colorScheme, dark)
         }
+    // 纯黑深色：背景与表面压成纯黑，只在深色下生效
+    if (dark && pureBlack) targetScheme = blackenScheme(targetScheme)
     // 深浅色/配色切换时所有颜色一起过渡，避免顶部栏和内容分两段跳变
     val scheme = animatedScheme(targetScheme)
 
@@ -124,6 +127,23 @@ private fun animatedScheme(target: ColorScheme): ColorScheme = target.copy(
     surfaceContainerLowest = animateThemeColor(target.surfaceContainerLowest, "surfaceContainerLowest")
 )
 
+/**
+ * 纯黑深色：把背景与整套表面色压成纯黑/近黑。
+ * 只动表面层级，主色/次色/三级色保持原样，保证卡片、徽标仍有正常对比。
+ */
+private fun blackenScheme(s: ColorScheme): ColorScheme = s.copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceVariant = Color(0xFF141414),
+    surfaceDim = Color(0xFF000000),
+    surfaceBright = Color(0xFF242424),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF0A0A0A),
+    surfaceContainer = Color(0xFF121212),
+    surfaceContainerHigh = Color(0xFF1B1B1B),
+    surfaceContainerHighest = Color(0xFF242424)
+)
+
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
@@ -164,6 +184,26 @@ private fun presetScheme(choice: ColorSchemeChoice, dark: Boolean): ColorScheme 
         primary = 0xFF8B5000, primaryContainer = 0xFFFFDCBE, onPrimaryContainer = 0xFF2E1500,
         secondary = 0xFF725B41, secondaryContainer = 0xFFFEDFBD, onSecondaryContainer = 0xFF291806,
         tertiary = 0xFF5C6237, tertiaryContainer = 0xFFE0E7AE, onTertiaryContainer = 0xFF191E00
+    )
+
+    ColorSchemeChoice.RED -> if (dark) darkScheme(
+        primary = 0xFFFFB4AB, primaryContainer = 0xFF93000A, onPrimaryContainer = 0xFFFFDAD6,
+        secondary = 0xFFE7BDB8, secondaryContainer = 0xFF5D3F3B, onSecondaryContainer = 0xFFFFDAD6,
+        tertiary = 0xFFE2C28B, tertiaryContainer = 0xFF59441D, onTertiaryContainer = 0xFFFFDEA8
+    ) else lightScheme(
+        primary = 0xFFBA1A1A, primaryContainer = 0xFFFFDAD6, onPrimaryContainer = 0xFF410002,
+        secondary = 0xFF775652, secondaryContainer = 0xFFFFDAD6, onSecondaryContainer = 0xFF2C1512,
+        tertiary = 0xFF745B2F, tertiaryContainer = 0xFFFFDEA8, onTertiaryContainer = 0xFF261A00
+    )
+
+    ColorSchemeChoice.TEAL -> if (dark) darkScheme(
+        primary = 0xFF4CDAD9, primaryContainer = 0xFF004F4F, onPrimaryContainer = 0xFF6FF7F6,
+        secondary = 0xFFB0CCCB, secondaryContainer = 0xFF324B4B, onSecondaryContainer = 0xFFCCE8E7,
+        tertiary = 0xFFB5C8E8, tertiaryContainer = 0xFF36485F, onTertiaryContainer = 0xFFD5E4FF
+    ) else lightScheme(
+        primary = 0xFF006A6A, primaryContainer = 0xFF6FF7F6, onPrimaryContainer = 0xFF002020,
+        secondary = 0xFF4A6363, secondaryContainer = 0xFFCCE8E7, onSecondaryContainer = 0xFF051F1F,
+        tertiary = 0xFF4E607C, tertiaryContainer = 0xFFD5E4FF, onTertiaryContainer = 0xFF0A1D35
     )
 
     // 默认 / 动态取色（Android 12 以下回退）：紫色，作为用户偏好的默认方案

@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,58 +22,49 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pvz2tool.data.entity.FifthTierStatus
 import com.pvz2tool.data.entity.PlantCardEntity
-import com.pvz2tool.data.entity.PlantColor
 import com.pvz2tool.data.entity.orderRank
 
 /**
- * 新增 / 编辑卡片基础信息。initial 为 null 表示新增。
+ * 编辑已有卡片的基础信息（新增植物随版本更新，不再手动创建）。
  *
  * 状态只允许单向提升：NEVER → PENDING → HAS，因此下拉项按当前状态过滤；
  * NEVER 的封顶阶数同样不允许从 3 调到 1。
  */
 @Composable
 fun CardEditorDialog(
-    initial: PlantCardEntity?,
+    initial: PlantCardEntity,
     onDismiss: () -> Unit,
-    onSave: (String, String?, PlantColor, Boolean, FifthTierStatus, Int) -> Unit
+    onSave: (String, String?, FifthTierStatus, Int) -> Unit
 ) {
-    var title by remember { mutableStateOf(initial?.title ?: "") }
-    var url by remember { mutableStateOf(initial?.imageUrl ?: "") }
-    var color by remember { mutableStateOf(initial?.color ?: PlantColor.WHITE) }
-    // 默认「不可探险」，与预置数据保持一致；需要时手动打开
-    var explorable by remember { mutableStateOf(initial?.explorable ?: false) }
-    var status by remember {
-        mutableStateOf(initial?.fifthTierStatus ?: FifthTierStatus.PENDING_FIFTH)
-    }
-    var neverMax by remember {
+    var title by remember(initial) { mutableStateOf(initial.title) }
+    var url by remember(initial) { mutableStateOf(initial.imageUrl ?: "") }
+    var status by remember(initial) { mutableStateOf(initial.fifthTierStatus) }
+    var neverMax by remember(initial) {
         mutableStateOf(
-            if (initial != null &&
-                initial.fifthTierStatus == FifthTierStatus.NEVER_FIFTH &&
+            if (initial.fifthTierStatus == FifthTierStatus.NEVER_FIFTH &&
                 initial.maxTier <= 1
             ) 1 else 3
         )
     }
 
     // 只能选「当前及更高」的状态
-    val minRank = initial?.fifthTierStatus?.orderRank ?: 0
+    val minRank = initial.fifthTierStatus.orderRank
     val statusOptions = FifthTierStatus.entries
         .filter { it.orderRank >= minRank }
         .sortedBy { it.orderRank }
 
     // NEVER 封顶 3 的卡不允许调回 1
-    val neverOptions = if (initial != null &&
-        initial.fifthTierStatus == FifthTierStatus.NEVER_FIFTH &&
+    val neverOptions = if (initial.fifthTierStatus == FifthTierStatus.NEVER_FIFTH &&
         initial.maxTier >= 3
     ) listOf(3) else listOf(1, 3)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "新增计数器" else "编辑卡片") },
+        title = { Text("编辑卡片") },
         text = {
             Column(
                 Modifier
@@ -96,20 +86,6 @@ fun CardEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-
-                EditorLabel("品质")
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PlantColor.entries.forEach { c ->
-                        FilterChip(
-                            selected = color == c,
-                            onClick = { color = c },
-                            label = { Text(c.displayName) }
-                        )
-                    }
-                }
 
                 EditorLabel("五阶状态")
                 Row(
@@ -144,12 +120,6 @@ fun CardEditorDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("可通过探险获得", modifier = Modifier.weight(1f))
-                    Switch(checked = explorable, onCheckedChange = { explorable = it })
-                }
             }
         },
         confirmButton = {
@@ -163,8 +133,6 @@ fun CardEditorDialog(
                     onSave(
                         title.trim(),
                         url.trim().ifBlank { null },
-                        color,
-                        explorable,
                         status,
                         requestedMax
                     )
